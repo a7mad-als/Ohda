@@ -10,8 +10,11 @@ const publicDir = path.join(root, "artifacts/ohda/dist/public");
 const { default: api } = await import(path.join(root, "artifacts/api-server/dist/vercel.mjs"));
 const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json", ".webmanifest": "application/manifest+json", ".txt": "text/plain" };
 const port = Number(process.env.PORT || 5000);
+// Same response headers as vercel.json, so CSP problems show up locally too.
+const vercelHeaders = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8")).headers.find((h) => h.source === "/(.*)").headers;
 
 http.createServer((req, res) => {
+  for (const { key, value } of vercelHeaders) if (key !== "Strict-Transport-Security") res.setHeader(key, key === "Content-Security-Policy" ? value.replace("; upgrade-insecure-requests", "") : value);
   if (req.url.startsWith("/api/")) return api(req, res);
   const urlPath = decodeURIComponent(req.url.split("?")[0]);
   let file = path.join(publicDir, urlPath);

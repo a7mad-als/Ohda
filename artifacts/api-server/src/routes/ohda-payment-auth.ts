@@ -79,3 +79,30 @@ export async function getOhdaPaymentContext(req: Request, dealId: string): Promi
     return null;
   }
 }
+
+/**
+ * Role rule on top of the state checks each settlement route already does.
+ * - admin: may settle any allowed state (dispute decisions).
+ * - buyer: may capture (confirming receipt) and may void before a dispute,
+ *   but may NOT void while a dispute is open — that would let a buyer pull
+ *   the money back around the arbiter.
+ * - seller: may void (refund the buyer) and may capture only at a live
+ *   handover (funded) or after the inspection deadline has passed. Never
+ *   during a dispute.
+ */
+export function canSettle(context: OhdaPaymentContext, action: "capture" | "void", now = Date.now()): boolean {
+  const { deal, userId, isAdmin } = context;
+  if (isAdmin) return true;
+  const isBuyer = deal.buyer_id === userId;
+  const isSeller = deal.seller_id === userId;
+  if (!isBuyer && !isSeller) return false;
+  if (deal.status === "disputed") return false;
+  if (action === "void") return true;
+  if (isBuyer) return true;
+  if (deal.status === "funded") return true;
+  if (deal.status === "inspection") {
+    const deadline = deal.inspection_deadline ? Date.parse(deal.inspection_deadline) : NaN;
+    return Number.isFinite(deadline) && deadline <= now;
+  }
+  return false;
+}

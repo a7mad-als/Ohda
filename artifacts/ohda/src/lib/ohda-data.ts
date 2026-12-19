@@ -543,6 +543,7 @@ export async function settleTestPayment(input: {
     ? {
         action: input.action,
         authorizationId: input.reference,
+        dealId: input.dealId,
         amount: input.amount,
         requestId: input.dealId ?? crypto.randomUUID(),
         firstName: input.firstName ?? "Ohda",

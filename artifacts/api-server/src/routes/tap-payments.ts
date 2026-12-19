@@ -6,7 +6,7 @@ import {
   GetTapAuthorizationResponse,
   GetTapPaymentConfigResponse,
 } from "@workspace/api-zod";
-import { getOhdaPaymentContext } from "./ohda-payment-auth";
+import { canSettle, getOhdaPaymentContext } from "./ohda-payment-auth";
 import { getAppOrigin } from "../lib/app-origin";
 
 const router: IRouter = Router();
@@ -406,7 +406,7 @@ router.post("/tap/settlements", async (req, res): Promise<void> => {
     ? ["funded", "inspection", "disputed"]
     : ["payment_pending", "funded", "disputed"];
   if (
-    (!context.isAdmin && deal.buyer_id !== context.userId && deal.seller_id !== context.userId) ||
+    !canSettle(context, action) ||
     deal.payment_provider !== "tap" ||
     deal.payment_reference !== authorizationId ||
     !allowedStates.includes(deal.payment_state) ||
