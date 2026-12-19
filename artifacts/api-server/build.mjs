@@ -62,7 +62,7 @@ async function buildAll() {
       "@swc/*",
       "@aws-sdk/*",
       "@azure/*",
-      "@opentelemetry/*",
+      // @opentelemetry/api is bundled: the Anthropic SDK imports it at load time.
       "@google-cloud/*",
       "@google/*",
       "googleapis",

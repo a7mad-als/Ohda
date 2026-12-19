@@ -69,7 +69,7 @@ export function InvitePage() {
 
 export function DealDetailPage() {
   const { id = "" } = useParams<{ id: string }>();
-  const { session, loading: sessionLoading } = useOhdaSession();
+  const { session, profile, loading: sessionLoading } = useOhdaSession();
   const [deal, setDeal] = useState<OhdaDeal | null>(null);
   const [events, setEvents] = useState<DealEvent[]>([]);
   const [messages, setMessages] = useState<DealMessage[]>([]);
@@ -304,7 +304,7 @@ export function DealDetailPage() {
        {!paymentAuthorized && <div className="test-notice"><strong>المبلغ غير محجوز للحين.</strong> {normalized === "awaiting_payment" || normalized === "payment_pending" ? "اختر Tap أو Stripe لحجز المبلغ في العهدة." : "يتحجز المبلغ بعد موافقة الطرفين ودفع المشتري."}</div>}
       <Card className="participants-card"><h2 className="card-title">أطراف الصفقة</h2><div className="people-row"><Person label="البائع" name={deal.seller_id === session.user.id ? "أنت" : people.find(p => p.id === deal.seller_id)?.display_name || (deal.seller_id ? "عضو عهدة" : "بانتظار الانضمام")} /><Person label="المشتري" name={deal.buyer_id === session.user.id ? "أنت" : people.find(p => p.id === deal.buyer_id)?.display_name || (deal.buyer_id ? "عضو عهدة" : "بانتظار الانضمام")} /></div>{["created", "awaiting_acceptance"].includes(normalized) && <div className="invite-share"><div className="invite-qr small"><QRCodeSVG value={`${window.location.origin}/j/${deal.code}`} size={96} level="M" includeMargin fgColor="#064E3B" /></div><div><strong>شارك الدعوة</strong><small>بالرابط، أو الكود <b dir="ltr">{deal.code}</b>، أو الباركود.</small></div><button className="icon-button" aria-label="نسخ رابط الدعوة" onClick={() => void copyInvite()}><Copy size={17} />{copied ? "اننسخ" : "نسخ الرابط"}</button></div>}</Card>
       <DealProgress deal={deal} />
-      <MoneyCard deal={deal} isSeller={isSeller} iban={people.find((person) => person.id === session.user.id)?.iban ?? null} />
+      <MoneyCard deal={deal} isSeller={isSeller} iban={profile?.iban ?? null} />
       <Card className="timeline-card"><h2 className="card-title">سجل التحديثات</h2>{events.length ? <ol className="timeline">{events.map((event, i) => <li key={event.id}><span className={i === events.length - 1 ? "timeline-dot current" : "timeline-dot"} /><div><strong>{eventTitle(event)}</strong><small>{new Date(event.created_at).toLocaleString("ar-KW", { dateStyle: "medium", timeStyle: "short" })}</small></div></li>)}</ol> : <p className="muted-copy">ما في تحديثات مسجلة للحين.</p>}</Card>
        <Card className="action-card"><h2 className="card-title">الخطوة الجاية</h2><p>كل خطوة تتأكد من حساب الطرف المعني.</p>{actionError && <ErrorMessage>{actionError}</ErrorMessage>}
        {(normalized === "awaiting_payment" || normalized === "payment_pending") && isBuyer && <Button disabled={busy} onClick={() => void beginPayment()}>{busy ? "جاري تجهيز الدفع…" : "ادفع الآن باستخدام Tap أو Stripe"}</Button>}

@@ -6,7 +6,8 @@
   "outputDirectory": "artifacts/ohda/dist/public",
   "functions": {
     "api/index.mjs": {
-      "includeFiles": "artifacts/api-server/dist/**"
+      "includeFiles": "artifacts/api-server/dist/**",
+      "maxDuration": 60
     }
   },
   "rewrites": [

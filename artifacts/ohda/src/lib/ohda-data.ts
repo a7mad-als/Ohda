@@ -341,11 +341,17 @@ export async function getMessages(session: OhdaSession, dealId: string): Promise
   );
 }
 
-export async function getProfiles(session: OhdaSession, ids: string[]): Promise<OhdaProfile[]> {
+// Counterparties only need a name. Phone/IBAN stay out of the browser unless
+// the caller is the admin payout view (RLS still decides what is readable).
+const PUBLIC_PROFILE_COLUMNS = "id,display_name,country,role,created_at";
+
+export async function getProfiles(session: OhdaSession, ids: string[], options: { includePrivate?: boolean } = {}): Promise<OhdaProfile[]> {
   const unique = [...new Set(ids.filter(Boolean))];
   if (!unique.length) return [];
   const list = unique.map((id) => `"${id}"`).join(",");
-  return rest<OhdaProfile[]>(`profiles?select=*&id=in.(${encodeURIComponent(list)})`, session);
+  const columns = options.includePrivate ? "*" : PUBLIC_PROFILE_COLUMNS;
+  const rows = await rest<Array<Partial<OhdaProfile> & { id: string }>>(`profiles?select=${columns}&id=in.(${encodeURIComponent(list)})`, session);
+  return rows.map((row) => ({ display_name: "", phone: null, iban: null, country: "", role: "user", created_at: "", ...row }));
 }
 
 export async function applyDealAction(
