@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560" width="560" height="560">
+  <!-- ختم العهدة: master seal (outer ring, tick ring, seller/buyer circles, brass lens) -->
+  <circle cx="280" cy="280" r="270" fill="none" stroke="#C9A15A" stroke-width="2"/>
+  <circle cx="280" cy="280" r="246" fill="none" stroke="#C9A15A" stroke-width="12" stroke-dasharray="2 13.45" opacity=".7"/>
+  <path d="M280 187.8 A110 110 0 0 1 280 372.2 A110 110 0 0 1 280 187.8 Z" fill="#C9A15A"/>
+  <circle cx="220" cy="280" r="110" fill="none" stroke="#F2ECDF" stroke-width="3"/>
+  <circle cx="340" cy="280" r="110" fill="none" stroke="#F2ECDF" stroke-width="3"/>
+</svg>

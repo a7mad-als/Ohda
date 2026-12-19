@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { ArrowLeft, BadgeCheck, Clock3, Handshake, LockKeyhole, PackageCheck, ShieldCheck, Truck, WalletCards, Scale, HelpCircle, Sparkles, ListChecks } from "lucide-react";
+import { ArrowLeft, Clock3, Handshake, LockKeyhole, ShieldCheck, Truck, WalletCards, Scale, HelpCircle, Sparkles, ListChecks } from "lucide-react";
 import { Shell, Card, WaitlistButton, JoinByCode } from "@/components/ohda-ui";
+import { SealMark } from "@/components/seal-mark";
 
 const steps = [
   ["المشتري يدفع", "يدفع عبر كي نت أو البطاقة من خلال بوابة دفع مرخصة."],
@@ -40,7 +41,8 @@ export default function Home() {
 
   return <Shell>
     <section className="hero-simple">
-      <span className="hero-pill"><LockKeyhole size={15} /> منصة وساطة دفع لصفقات المستعمل في الكويت</span>
+      <div className="hero-seal" aria-hidden="true"><SealMark size={168} /></div>
+      <span className="hero-pill">منصة وساطة دفع لصفقات المستعمل في الكويت</span>
       <h1>بيع واشتري المستعمل <span>بدون خوف</span></h1>
       <p>فلوسك محفوظة في العهدة لين تستلم غرضك وتتأكد منه.</p>
       <div className="hero-simple-actions"><Link className="button button-primary" href="/deals/new">ابدأ صفقة الحين <ArrowLeft size={18} /></Link><button type="button" className="button button-secondary" onClick={() => open("how")}>شلون تشتغل؟</button></div>
@@ -62,7 +64,7 @@ export default function Home() {
       <div className="home-tab-panel" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
         {tab === "how" && <div className="content-section">
           <div className="section-intro"><span className="eyebrow">خطوة بخطوة</span><h2>كل طرف يعرف شنو عليه.</h2><p>عهدة ترتب الاتفاق وتوثق كل تحديث. ما في خطوة مبهمة ولا رسوم مخفية.</p></div>
-          <div className="steps-grid">{steps.map(([title, text], i) => <article className={`step-card ${i === 1 ? "step-held" : ""}`} key={title}><div className="step-number">٠{i + 1}</div><div className="step-mark">{i === 1 ? <LockKeyhole size={19} /> : <span />}</div><h3>{title}</h3><p>{text}</p></article>)}</div>
+          <div className="steps-grid">{steps.map(([title, text], i) => <article className={`step-card ${i === 1 ? "step-held" : ""}`} key={title}><div className="step-number">{["٠١", "٠٢", "٠٣", "٠٤"][i]}</div><div className="step-mark">{i === 1 ? <LockKeyhole size={19} /> : <span />}</div><h3>{title}</h3><p>{text}</p></article>)}</div>
         </div>}
 
         {tab === "delivery" && <div className="delivery-band">

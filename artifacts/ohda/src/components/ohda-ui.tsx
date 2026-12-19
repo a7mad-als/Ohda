@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { LockKeyhole, House, FileText, Plus, CircleUserRound, ArrowLeft, LoaderCircle, Download, KeyRound, ScanLine } from "lucide-react";
+import { House, FileText, Plus, CircleUserRound, ArrowLeft, LoaderCircle, Download, KeyRound, ScanLine } from "lucide-react";
 import { QrScanner } from "@/components/qr-scanner";
+import { SealBadge } from "@/components/seal-mark";
 import { addWaitlistInterest, getProfile, getSession, signOut, type OhdaProfile, type OhdaSession } from "@/lib/ohda-data";
 
 export function useOhdaSession() {
@@ -55,12 +56,13 @@ export function InstallAppButton() {
 }
 
 export function Brand() {
-  return <Link href="/" className="brand" aria-label="عهدة، الرئيسية"><span className="brand-lock"><LockKeyhole size={18} /></span><span className="brand-word">عهدة</span></Link>;
+  return <Link href="/" className="brand" aria-label="عهدة، الرئيسية"><SealBadge /><span className="brand-word">عهدة</span></Link>;
 }
 
 export function Shell({ children }: { children: ReactNode }) {
   const { session, profile } = useOhdaSession();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
+  const isActive = (href: string) => href === "/" ? location === "/" : href === "/deals" ? location === "/deals" || (location.startsWith("/deals/") && location !== "/deals/new") : location.startsWith(href);
   const [logoutError, setLogoutError] = useState("");
   async function logout() {
     try {
@@ -79,12 +81,12 @@ export function Shell({ children }: { children: ReactNode }) {
   ];
   return <div className="app-shell" dir="rtl">
     <header className="topbar"><div className="topbar-inner"><Brand /><nav aria-label="التنقل الرئيسي" className="desktop-nav">
-      {links.map(({ href, label }) => <Link href={href} key={href}>{label}</Link>)}
+      {links.map(({ href, label }) => <Link href={href} key={href} aria-current={isActive(href) ? "page" : undefined}>{label}</Link>)}
     </nav><div className="top-actions"><InstallAppButton />{session ? <><span className="hello-user">{profile?.display_name || session.user.email}</span><button className="text-button" onClick={() => void logout()}>تسجيل خروج</button></> : <><Link className="text-button" href="/login">دخول</Link><Link className="button button-small" href="/signup">حساب جديد</Link></>}</div></div></header>
     {logoutError && <div role="alert" className="inline-error top-error">{logoutError}</div>}
     <main className="main-content">{children}</main>
     <footer className="site-footer"><Brand /><span>صفقات أوضح للمستعمل في الكويت.</span><small>© ٢٠٢٦ عهدة · جميع الحقوق محفوظة</small></footer>
-    <nav aria-label="التنقل السفلي" className="mobile-nav">{links.map(({ href, label, icon: Icon }) => <Link href={href} key={href}><Icon size={19} /><span>{label}</span></Link>)}</nav>
+    <nav aria-label="التنقل السفلي" className="mobile-nav">{links.map(({ href, label, icon: Icon }) => <Link href={href} key={href} aria-current={isActive(href) ? "page" : undefined}><Icon size={19} aria-hidden="true" /><span>{label}</span></Link>)}</nav>
   </div>;
 }
 

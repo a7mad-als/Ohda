@@ -1,6 +1,6 @@
 // Ohda service worker: app-shell caching for installability and fast loads.
 // API calls, payments and Supabase requests always go to the network.
-const CACHE = 'ohda-v1';
+const CACHE = 'ohda-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {

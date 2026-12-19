@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation } from "wouter";
-import { LoaderCircle, LockKeyhole } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
+import { SealMark } from "@/components/seal-mark";
 import { getSession, resendSignupConfirmation, savePendingWaitlistInterests, signIn, signUp } from "@/lib/ohda-data";
 import { Card, Field, FormMessage, PageHeading, Shell, SubmitButton } from "@/components/ohda-ui";
 
@@ -84,7 +85,7 @@ export function LoginPage() {
       setError(cause instanceof Error ? cause.message : "تعذر إرسال رابط جديد. انتظر قليلاً ثم حاول.");
     } finally { setResending(false); }
   }
-  return <Shell><div className="auth-layout"><div className="auth-aside"><span className="auth-lock"><LockKeyhole size={27} /></span><span className="eyebrow">حسابك في عهدة</span><h2>اتفاقاتك،<br />بمكان واحد.</h2><p>تابع الصفقات اللي بينك وبين الناس بكل وضوح.</p></div><Card className="auth-card"><PageHeading eyebrow="حياك الله" title="دخول" description="سجّل دخولك عشان تتابع صفقاتك." />
+  return <Shell><div className="auth-layout"><div className="auth-aside"><span className="auth-lock"><SealMark size={56} rings={false} /></span><span className="eyebrow">حسابك في عهدة</span><h2>اتفاقاتك،<br />بمكان واحد.</h2><p>تابع الصفقات اللي بينك وبين الناس بكل وضوح.</p></div><Card className="auth-card"><PageHeading eyebrow="حياك الله" title="دخول" description="سجّل دخولك عشان تتابع صفقاتك." />
     {hasCallbackSession && busy ? <div className="auth-confirm-state" role="status" aria-live="polite"><LoaderCircle size={28} className="spin" /><strong>{success || "تم تأكيد بريدك. جاري تسجيل دخولك…"}</strong><small>بنفتح حسابك بعد لحظة.</small></div> : <form className="form-stack" onSubmit={submit}>
     <Field label="البريد الإلكتروني" id="login-email"><input id="login-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></Field>
     <Field label="كلمة المرور" id="login-password"><input id="login-password" type="password" autoComplete="current-password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} /></Field>
@@ -133,7 +134,7 @@ export function SignupPage() {
       setError(cause instanceof Error ? cause.message : "تعذر إرسال رابط جديد. انتظر قليلاً ثم حاول.");
     } finally { setResending(false); }
   }
-  return <Shell><div className="auth-layout"><div className="auth-aside"><span className="auth-lock"><LockKeyhole size={27} /></span><span className="eyebrow">بداية أوضح</span><h2>حسابك جاهز<br />لصفقات أضمن.</h2><p>أنشئ حسابك وابدأ أول اتفاق مع الطرف الثاني.</p></div><Card className="auth-card"><PageHeading eyebrow="أهلاً في عهدة" title="حساب جديد" description="معلوماتك تبقى مرتبطة بحسابك فقط." /><form className="form-stack" onSubmit={submit}>
+  return <Shell><div className="auth-layout"><div className="auth-aside"><span className="auth-lock"><SealMark size={56} rings={false} /></span><span className="eyebrow">بداية أوضح</span><h2>حسابك جاهز<br />لصفقات أضمن.</h2><p>أنشئ حسابك وابدأ أول اتفاق مع الطرف الثاني.</p></div><Card className="auth-card"><PageHeading eyebrow="أهلاً في عهدة" title="حساب جديد" description="معلوماتك تبقى مرتبطة بحسابك فقط." /><form className="form-stack" onSubmit={submit}>
     <Field label="الاسم" id="signup-name"><input id="signup-name" autoComplete="name" required maxLength={90} value={name} onChange={e => setName(e.target.value)} /></Field>
     <Field label="البريد الإلكتروني" id="signup-email"><input id="signup-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></Field>
     <Field label="كلمة المرور" id="signup-password" hint="على الأقل ٦ أحرف"><input id="signup-password" type="password" autoComplete="new-password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} /></Field>

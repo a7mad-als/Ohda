@@ -1,23 +1,19 @@
-import { Card, CardContent } from '@/components/ui/card';
-import { AlertCircle } from 'lucide-react';
+import { Link } from 'wouter';
+import { ArrowLeft } from 'lucide-react';
+import { Shell, Card } from '@/components/ohda-ui';
+import { SealMark } from '@/components/seal-mark';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <Card className="w-full max-w-md mx-4">
-        <CardContent className="pt-6">
-          <div className="flex mb-4 gap-2">
-            <AlertCircle className="h-8 w-8 text-red-500" />
-            <h1 className="text-2xl font-bold text-gray-900">
-              404 Page Not Found
-            </h1>
-          </div>
-
-          <p className="mt-4 text-sm text-gray-600">
-            Did you forget to add the page to the router?
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+    <Shell>
+      <div className="page-container narrow">
+        <Card className="notice-card not-found-card">
+          <span className="not-found-seal" aria-hidden="true"><SealMark size={72} rings={false} /></span>
+          <h1>الصفحة مو موجودة</h1>
+          <p>يمكن الرابط ناقص أو انتهت صلاحيته. تأكد من الرابط اللي وصلك، أو ارجع للرئيسية.</p>
+          <Link className="button button-primary" href="/">الرئيسية <ArrowLeft size={17} /></Link>
+        </Card>
+      </div>
+    </Shell>
   );
 }

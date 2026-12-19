@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { SealMark } from "@/components/seal-mark";
 import { Link, useLocation, useParams } from "wouter";
 import { ArrowLeft, Check, Clock3, Copy, Handshake, MessageCircle, PackageCheck, ShieldAlert, Star, Truck } from "lucide-react";
 import { applyDealAction, attachDisputeEvidence, formatKwd, getDeal, getEvents, getMessages, getProfiles, joinDeal, listDeals, sendMessage, settleTestPayment, submitRating, uploadDealPhoto, type DealEvent, type DealMessage, type OhdaDeal, type OhdaProfile } from "@/lib/ohda-data";
@@ -362,7 +363,7 @@ function MoneyCard({ deal, isSeller, iban }: { deal: OhdaDeal; isSeller: boolean
   </Card>;
 }
 
-function LockKeyholeIcon() { return <PackageCheck size={21} />; }
+function LockKeyholeIcon() { return <SealMark size={40} rings={false} />; }
 function Person({ label, name }: { label: string; name: string }) {
   return <div className="person-item"><span className="person-initial">{name === "أنت" ? "أ" : name.charAt(0)}</span><div><small>{label}</small><strong>{name}</strong></div><Check size={17} className="person-check" /></div>;
 }
