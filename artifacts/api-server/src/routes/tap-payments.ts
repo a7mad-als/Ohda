@@ -8,6 +8,7 @@ import {
 } from "@workspace/api-zod";
 import { canSettle, getOhdaPaymentContext } from "./ohda-payment-auth";
 import { getAppOrigin } from "../lib/app-origin";
+import { recordVerifiedAuthorization } from "../lib/verified-authorizations";
 
 const router: IRouter = Router();
 const TAP_API = "https://api.tap.company/v2";
@@ -21,6 +22,9 @@ type TapAuthorizationPayload = {
   currency?: unknown;
   transaction?: {
     url?: unknown;
+  };
+  reference?: {
+    order?: unknown;
   };
 };
 
@@ -371,6 +375,21 @@ router.get("/tap/authorizations/:id", async (req, res): Promise<void> => {
     req.log.error({ statusCode: response.status }, "Tap authorization status could not be verified");
     res.status(502).json({ error: "تعذر التحقق من حالة الحجز لدى Tap." });
     return;
+  }
+
+  const orderMatches = payload.reference?.order === undefined || payload.reference?.order === dealId;
+  if (
+    payload.status.toUpperCase() === "AUTHORIZED" &&
+    payload.currency.toUpperCase() === "KWD" &&
+    orderMatches &&
+    Math.abs(Number(context.deal.amount) - payload.amount) <= 0.001
+  ) {
+    await recordVerifiedAuthorization(req.log, {
+      provider: "tap",
+      reference: payload.id,
+      dealId,
+      amountKwd: payload.amount,
+    });
   }
 
   res.json(

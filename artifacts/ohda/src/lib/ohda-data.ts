@@ -296,12 +296,29 @@ async function rest<T>(
   return parseResponse<T>(await fetch(`${url}/rest/v1/${path}`, { ...init, headers }));
 }
 
+// Phone and IBAN are not readable through the profiles table (security fix
+// H2). They come from definer RPCs: your own, or the admin's payout view.
+// Until the migration is applied the RPCs return 404, so fall back to select=*.
+function isMissingRpc(error: unknown): boolean {
+  return error instanceof Error && /could not find the function|PGRST202|404/i.test(error.message);
+}
+
 export async function getProfile(session: OhdaSession): Promise<OhdaProfile | null> {
-  const rows = await rest<OhdaProfile[]>(
-    `profiles?select=*&id=eq.${encodeURIComponent(session.user.id)}&limit=1`,
-    session,
-  );
-  return rows[0] ?? null;
+  const id = encodeURIComponent(session.user.id);
+  let privateRow: { phone: string | null; iban: string | null } | undefined;
+  try {
+    const rows = await rest<Array<{ phone: string | null; iban: string | null }>>(
+      "rpc/ohda_my_private_profile", session, { method: "POST", body: "{}" },
+    );
+    privateRow = rows[0];
+  } catch (error) {
+    if (!isMissingRpc(error)) throw error;
+    const rows = await rest<OhdaProfile[]>(`profiles?select=*&id=eq.${id}&limit=1`, session);
+    return rows[0] ?? null;
+  }
+  const rows = await rest<OhdaProfile[]>(`profiles?select=${PUBLIC_PROFILE_COLUMNS},updated_at&id=eq.${id}&limit=1`, session);
+  const row = rows[0];
+  return row ? { ...row, phone: privateRow?.phone ?? null, iban: privateRow?.iban ?? null } : null;
 }
 
 export async function updateProfile(
@@ -349,9 +366,20 @@ export async function getProfiles(session: OhdaSession, ids: string[], options: 
   const unique = [...new Set(ids.filter(Boolean))];
   if (!unique.length) return [];
   const list = unique.map((id) => `"${id}"`).join(",");
-  const columns = options.includePrivate ? "*" : PUBLIC_PROFILE_COLUMNS;
-  const rows = await rest<Array<Partial<OhdaProfile> & { id: string }>>(`profiles?select=${columns}&id=in.(${encodeURIComponent(list)})`, session);
-  return rows.map((row) => ({ display_name: "", phone: null, iban: null, country: "", role: "user", created_at: "", ...row }));
+  const rows = await rest<Array<Partial<OhdaProfile> & { id: string }>>(`profiles?select=${PUBLIC_PROFILE_COLUMNS}&id=in.(${encodeURIComponent(list)})`, session);
+  let privateRows: Array<{ id: string; phone: string | null; iban: string | null }> = [];
+  if (options.includePrivate) {
+    try {
+      privateRows = await rest<typeof privateRows>("rpc/ohda_admin_private_profiles", session, {
+        method: "POST", body: JSON.stringify({ p_ids: unique }),
+      });
+    } catch (error) {
+      if (!isMissingRpc(error)) throw error;
+      privateRows = await rest<typeof privateRows>(`profiles?select=id,phone,iban&id=in.(${encodeURIComponent(list)})`, session);
+    }
+  }
+  const byId = new Map(privateRows.map((row) => [row.id, row]));
+  return rows.map((row) => ({ display_name: "", phone: null, iban: null, country: "", role: "user", created_at: "", ...row, ...(byId.get(row.id) ? { phone: byId.get(row.id)!.phone, iban: byId.get(row.id)!.iban } : {}) }));
 }
 
 export async function applyDealAction(

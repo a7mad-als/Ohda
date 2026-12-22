@@ -175,12 +175,12 @@ export function JoinByCode({ compact = false }: { compact?: boolean }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const clean = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (clean.length !== 6) { setError("كود الصفقة يتكون من ٦ حروف وأرقام."); return; }
+    if (clean.length !== 6 && clean.length !== 10) { setError("كود الصفقة يتكون من ١٠ حروف وأرقام (أو ٦ في الصفقات القديمة)."); return; }
     navigate(`/j/${clean}`);
   }
   return <form className={compact ? "join-code compact" : "join-code"} onSubmit={submit}>
     <div className="join-code-head"><span className="join-code-icon"><KeyRound size={18} /></span><div><strong>عندك كود صفقة؟</strong><small>اكتب الكود أو امسح الباركود اللي أرسله لك الطرف الثاني</small></div></div>
-    <div className="join-code-row"><input aria-label="كود الصفقة" dir="ltr" maxLength={8} placeholder="8DF33C" value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setError(""); }} /><button className="button button-primary" type="submit">انضم <ArrowLeft size={16} /></button></div>
+    <div className="join-code-row"><input aria-label="كود الصفقة" dir="ltr" maxLength={12} placeholder="K7Q2M9TX4P" value={code} onChange={(e) => { setCode(e.target.value.toUpperCase()); setError(""); }} /><button className="button button-primary" type="submit">انضم <ArrowLeft size={16} /></button></div>
     <button type="button" className="join-scan-button" onClick={() => setScanning(true)}><ScanLine size={17} /> امسح الباركود بالكاميرا</button>
     {error && <small role="alert" className="join-code-error">{error}</small>}
     {scanning && <QrScanner onClose={() => setScanning(false)} onCode={(found) => { setScanning(false); navigate(`/j/${found}`); }} />}

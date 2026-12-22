@@ -7,6 +7,7 @@ import {
 } from "@workspace/api-zod";
 import { canSettle, getOhdaPaymentContext } from "./ohda-payment-auth";
 import { getAppOrigin } from "../lib/app-origin";
+import { recordVerifiedAuthorization } from "../lib/verified-authorizations";
 
 const router: IRouter = Router();
 const STRIPE_API = "https://api.stripe.com/v1";
@@ -357,6 +358,22 @@ router.get(
       );
       res.status(502).json({ error: "تعذر التحقق من مبلغ الحجز لدى Stripe." });
       return;
+    }
+
+    const metadataAmountKwd =
+      typeof payload.metadata?.amountKwd === "string" ? Number(payload.metadata.amountKwd) : NaN;
+    if (
+      isVerifiedAuthorization &&
+      typeof paymentIntent?.id === "string" &&
+      Number.isFinite(metadataAmountKwd) &&
+      Math.abs(Number(context.deal.amount) - metadataAmountKwd) <= 0.001
+    ) {
+      await recordVerifiedAuthorization(req.log, {
+        provider: "stripe",
+        reference: paymentIntent.id,
+        dealId,
+        amountKwd: metadataAmountKwd,
+      });
     }
 
     res.json({

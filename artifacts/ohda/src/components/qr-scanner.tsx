@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import jsQR from "jsqr";
 import { X } from "lucide-react";
 
-/** Extracts a 6-character Ohda deal code from a scanned QR value (invite link or raw code). */
+/** Extracts an Ohda deal code (6 or 10 characters) from a scanned QR value (invite link or raw code). */
 export function codeFromQr(value: string): string | null {
-  const fromLink = /\/j\/([A-Za-z0-9]{6})(?:[/?#]|$)/.exec(value.trim());
+  const fromLink = /\/j\/([A-Za-z0-9]{10}|[A-Za-z0-9]{6})(?:[/?#]|$)/.exec(value.trim());
   if (fromLink) return fromLink[1].toUpperCase();
   const raw = value.trim().toUpperCase();
-  return /^[A-Z0-9]{6}$/.test(raw) ? raw : null;
+  return /^(?:[A-Z0-9]{6}|[A-Z0-9]{10})$/.test(raw) ? raw : null;
 }
 
 export function QrScanner({ onCode, onClose }: { onCode: (code: string) => void; onClose: () => void }) {

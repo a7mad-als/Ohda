@@ -99,3 +99,25 @@ revoke all on function private.ohda_first_deal_free() from public, anon, authent
 2. Supabase → Authentication → URL Configuration: add this branch's preview URL to Redirect URLs if you want email confirmation to return to the preview.
 3. Optional: Vercel Firewall rate limit on `/api/*` (e.g. 60 req/min/IP).
 4. Review and apply H1 and H2 before any real-money pilot.
+
+---
+
+## 4. إصلاحات قاعدة البيانات (٢٢ ديسمبر ٢٠٢٦): جاهزة ولم تُطبَّق بعد
+
+الإصلاحات H1 وH2 وM1 وL1 وL2 صارت في ملف واحد: `supabase/migrations/20261222120000_ohda_security_fixes.sql`، ومعها تعديلات التطبيق في هذا الفرع. جُرّب الملف كاملًا على نسخة Postgres 16 محلية فوق كل الهجرات السابقة:
+
+- دفع بمرجع مزيّف يُرفض: «لم يتم التحقق من الحجز لدى مزود الدفع».
+- المشتري لا يقدر يسجّل التحقق بنفسه (permission denied)، والخادم يرفض أي مبلغ لا يطابق الصفقة.
+- بعد تحقق الخادم من الحجز تصير الصفقة «funded» عادي.
+- الطرف الثاني يقرأ الاسم والدور فقط؛ قراءة الآيبان أو الجوال تُرفض. كل مستخدم يقرأ آيبانه وجواله بنفسه، والمدير وحده يقرأ بيانات الصرف.
+- أكواد الصفقات الجديدة ١٠ رموز (مثل `8VJYCGQHD7`)، والأكواد القديمة ذات الستة رموز تبقى شغالة.
+
+**ترتيب التطبيق (مهم):**
+1. في Vercel ← مشروع ohda ← Settings ← Environment Variables: أضف `SUPABASE_SERVICE_ROLE_KEY` (من Supabase ← Project Settings ← API ← service_role) لبيئتي Production وPreview. هذا المفتاح يبقى في الخادم فقط.
+2. ادمج `claude/identity-v2` في `main` وانتظر ما يجهز النشر. التطبيق الجديد يشتغل مع قاعدة البيانات القديمة والجديدة.
+3. في Supabase ← SQL Editor: الصق محتوى ملف الهجرة وشغّله مرة واحدة.
+4. جرّب صفقة تجريبية بحسابين: إنشاء ← انضمام ← دفع تجريبي ← تسليم.
+
+بدون الخطوة ١، بعد الخطوة ٣ يرفض النظام ربط أي دفع بالصفقة (وهذا مقصود: لا «مبلغ محفوظ» بدون تحقق).
+
+**باقي:** M2 (إلغاء الحجز من قاعدة البيانات مباشرة) وترقية zod إلى الإصدار ٤.
